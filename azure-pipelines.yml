@@ -1,0 +1,52 @@
+
+# RetailMarket - Azure CI Pipeline
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  pythonVersion: '3.12'
+  imageName: 'retailmarket-product-service'
+
+steps:
+
+# Step 1: Download source code
+- checkout: self
+  displayName: 'Checkout GitHub Repository'
+
+# Step 2: Configure Python
+- task: UsePythonVersion@0
+  inputs:
+    versionSpec: '$(pythonVersion)'
+  displayName: 'Set up Python'
+
+# Step 3: Install dependencies
+- script: |
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+    python -m pip install pytest
+  workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
+  displayName: 'Install Python Dependencies'
+
+# Step 4: Run application tests
+- script: |
+    python -m pytest -v tests/
+  workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
+  displayName: 'Run Pytest'
+
+# Step 5: Build Docker image
+- script: |
+    docker build -t $(imageName):$(Build.BuildId) .
+  workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
+  displayName: 'Build Docker Image'
+
+# Step 6: Verify Docker image
+- script: |
+    docker images $(imageName)
+  displayName: 'Verify Docker Image'
+
