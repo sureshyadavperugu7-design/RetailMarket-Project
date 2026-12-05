@@ -6,20 +6,16 @@ import mysql.connector
 app = Flask(__name__)
 
 
+# Home endpoint
 @app.route("/")
 def home():
     return jsonify({
-        "message": "Retail Marketplace Application"
+        "message": "Welcome to RetailMarket - Automatic CI Test",
+        "status": "running"
     })
 
 
-@app.route("/health")
-def health():
-    return jsonify({
-        "status": "healthy"
-    })
-
-
+# Database connection
 def get_db_connection():
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "retail-db"),
@@ -31,6 +27,7 @@ def get_db_connection():
     )
 
 
+# Database health check
 @app.route("/db-health")
 def db_health():
     connection = None
@@ -51,6 +48,7 @@ def db_health():
     finally:
         if cursor:
             cursor.close()
+
         if connection and connection.is_connected():
             connection.close()
 
