@@ -1,7 +1,7 @@
 
-from flask import Flask, jsonify
 import os
 import mysql.connector
+from flask import Flask, jsonify
 
 app = Flask(__name__)
 
@@ -10,9 +10,16 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return jsonify({
-        "message": "Welcome to RetailMarket - Automatic CI Test",
-        "status": "running"
-    })
+        "message": "Retail Marketplace Application"
+    }), 200
+
+
+# Health endpoint
+@app.route("/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "healthy"
+    }), 200
 
 
 # Database connection
