@@ -1,3 +1,4 @@
+
 # RetailMarket - Azure CI Pipeline
 
 trigger:
@@ -15,7 +16,7 @@ variables:
 
 steps:
 
-# Step 1: Download source code
+# Step 1: Checkout source code
 - checkout: self
   displayName: 'Checkout GitHub Repository'
 
@@ -29,24 +30,25 @@ steps:
 - script: |
     set -e
     python -m pip install --retries 10 --timeout 120 -r requirements.txt
-    python -m pip install --retries 10 --timeout 120 pytest
   workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
   displayName: 'Install Python Dependencies'
-  
 
 # Step 4: Run application tests
 - script: |
+    set -e
     python -m pytest -v tests/
   workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
   displayName: 'Run Pytest'
 
 # Step 5: Build Docker image
 - script: |
+    set -e
     docker build -t $(imageName):$(Build.BuildId) .
   workingDirectory: '$(Build.SourcesDirectory)/services/product-service'
   displayName: 'Build Docker Image'
 
 # Step 6: Verify Docker image
 - script: |
-    docker images $(imageName)
+    set -e
+    docker image inspect $(imageName):$(Build.BuildId)
   displayName: 'Verify Docker Image'
